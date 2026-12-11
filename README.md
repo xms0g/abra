@@ -83,7 +83,7 @@ It’s designed for clarity, experimentation, and real-time graphics research.
 | Key  | Action                   |
 |------|--------------------------|
 | WASD | Move                     |
-| RMB  | enable/disable Free Look |
+| RMB  | Enable/Disable Free Look |
 
 ## RUN
 ```bash
