@@ -25,11 +25,10 @@ public:
 	void execute(const RenderContext& ctx, const FrameGraph& graph, GraphicsEncoder& encoder) override;
 
 private:
-	static void cullScene(
-		const RenderContext& ctx,
-		const math::Frustum& frustum,
-		std::span<RenderGroup> groups,
-		RenderQueue<DrawCommand>& outQueue);
+	static void cullScene(const RenderContext& ctx,
+	                      const math::Frustum& frustum,
+	                      std::span<RenderGroup> groups,
+	                      RenderQueue<DrawCommand>& outQueue);
 
 	std::span<RenderGroup> mOpaqueGroups{};
 	std::span<RenderGroup> mUnlitGroups{};

@@ -62,11 +62,10 @@ void CullingPass::execute(const RenderContext& ctx, const FrameGraph& graph, Gra
 	cullScene(ctx, frustum, mSkyboxGroups, *mSkyboxCommands);
 }
 
-void CullingPass::cullScene(
-	const RenderContext& ctx,
-	const math::Frustum& frustum,
-	std::span<RenderGroup> groups,
-	RenderQueue<DrawCommand>& outQueue) {
+void CullingPass::cullScene(const RenderContext& ctx,
+                            const math::Frustum& frustum,
+                            std::span<RenderGroup> groups,
+                            RenderQueue<DrawCommand>& outQueue) {
 	outQueue.clear();
 
 	for (const auto& [entityID, matBatch]: groups) {
