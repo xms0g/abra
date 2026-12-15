@@ -43,7 +43,7 @@ void ResourceManager::uploadMaterialsToGPU() {
 					const std::string path = fs::resolvePath(assetRoot / texture.path);
 					std::string paths[] = {path};
 
-					MaterialTexture loadedTexture = MaterialTexture::load(paths, {
+					TextureConfig config = {
 						.target = TextureTarget::Texture2D,
 						.internalFormat = InternalFormat::RGBFloat,
 						.format = BaseFormat::RGB,
@@ -59,7 +59,8 @@ void ResourceManager::uploadMaterialsToGPU() {
 						.height = 0,
 						.samples = 1,
 						.layers = 1,
-					});
+					};
+					MaterialTexture loadedTexture = MaterialTexture::load(paths, config);
 
 					material.textures.clear();
 					material.textures.push_back(std::move(loadedTexture));
@@ -75,7 +76,7 @@ void ResourceManager::uploadMaterialsToGPU() {
 						paths[i] = fs::resolvePath(assetRoot / material.textures[i].path);
 					}
 
-					MaterialTexture loadedTexture = MaterialTexture::load(paths, {
+					TextureConfig config = {
 						.target = TextureTarget::TextureCubeMap,
 						.internalFormat = InternalFormat::SRGB8,
 						.format = BaseFormat::RGB,
@@ -91,7 +92,8 @@ void ResourceManager::uploadMaterialsToGPU() {
 						.height = 0,
 						.samples = 1,
 						.layers = 1,
-					});
+					};
+					MaterialTexture loadedTexture = MaterialTexture::load(paths, config);
 
 					loadedTexture.texture->generateMipmaps();
 
@@ -115,7 +117,7 @@ void ResourceManager::uploadMaterialsToGPU() {
 
 				std::string paths[] = {p};
 
-				matTexture = MaterialTexture::load(paths, {
+				TextureConfig config = {
 					.target = TextureTarget::Texture2D,
 					.internalFormat = isSRGBA ? InternalFormat::SRGB8Alpha8 : InternalFormat::RGBA8,
 					.format = BaseFormat::RGBA,
@@ -130,7 +132,8 @@ void ResourceManager::uploadMaterialsToGPU() {
 					.height = 0,
 					.samples = 1,
 					.layers = 1,
-				});
+				};
+				matTexture = MaterialTexture::load(paths, config);
 
 				matTexture.texture->generateMipmaps();
 

@@ -16,32 +16,29 @@ void MaterialTexture::info(const std::string_view path, int32_t& width, int32_t&
 	stbi_info(path.data(), &width, &height, &channel);
 }
 
-MaterialTexture MaterialTexture::load(const std::span<const std::string> paths, const TextureConfig& config) {
-	int32_t width, height, channel;
+MaterialTexture MaterialTexture::load(const std::span<const std::string> paths, TextureConfig& config) {
+	int32_t channel;
 
 	switch (config.target) {
 		case TextureTarget::Texture2D: {
-			TextureConfig cfg = config;
-			void* data = nullptr;
+			void* data;
 			const char* path = paths[0].c_str();
 
-			if (cfg.isHDR) {
+			if (config.isHDR) {
 				stbi_set_flip_vertically_on_load(true);
 
-				data = stbi_loadf(path, &width, &height, &channel, 0);
+				data = stbi_loadf(path, &config.width, &config.height, &channel, 3);
 				if (!data) {
 					throw std::runtime_error(std::format("HDR texture failed to load at path: {}", path));
 				}
 			} else {
-				data = stbi_load(path, &width, &height, &channel, 4);
+				data = stbi_load(path, &config.width, &config.height, &channel, 4);
 				if (!data) {
 					throw std::runtime_error(std::format("Texture failed to load at path: {}", path));
 				}
 			}
 
-			cfg.width = width;
-			cfg.height = height;
-			auto gpuPtr = std::make_shared<GPUTexture>(cfg);
+			auto gpuPtr = std::make_shared<GPUTexture>(config);
 
 			gpuPtr->copyToMemory(data, 0);
 
@@ -50,16 +47,12 @@ MaterialTexture MaterialTexture::load(const std::span<const std::string> paths, 
 			return {path, TextureType::Albedo, std::move(gpuPtr)};
 		}
 		case TextureTarget::TextureCubeMap: {
-			TextureConfig cfg = config;
+			info(paths[0], config.width, config.height);
 
-			info(paths[0], width, height);
-			cfg.width = width;
-			cfg.height = height;
-
-			auto gpuPtr = std::make_shared<GPUTexture>(cfg);
+			auto gpuPtr = std::make_shared<GPUTexture>(config);
 
 			for (uint32_t i = 0; i < 6; ++i) {
-				unsigned char* data = stbi_load(paths[i].c_str(), &width, &height, &channel, 0);
+				unsigned char* data = stbi_load(paths[i].c_str(), &config.width, &config.height, &channel, 0);
 
 				if (!data) {
 					throw std::runtime_error(std::format("Cubemap texture failed to load at path: {}", paths[i]));
