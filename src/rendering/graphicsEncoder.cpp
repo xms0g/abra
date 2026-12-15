@@ -44,7 +44,7 @@ void GraphicsEncoder::bindPipeline(GraphicsPipeline& pipeline) {
 	if (mState.glStateCache.depthStencil.depthTestEnable != mState.pipeline->depthStencilState().depthTestEnable) {
 		mState.glStateCache.depthStencil.depthTestEnable = mState.pipeline->depthStencilState().depthTestEnable;
 
-		if (mState.pipeline->depthStencilState().depthTestEnable) {
+		if (mState.glStateCache.depthStencil.depthTestEnable) {
 			glEnable(GL_DEPTH_TEST);
 		} else {
 			glDisable(GL_DEPTH_TEST);
@@ -53,19 +53,19 @@ void GraphicsEncoder::bindPipeline(GraphicsPipeline& pipeline) {
 
 	if (mState.glStateCache.depthStencil.depthWriteEnable != mState.pipeline->depthStencilState().depthWriteEnable) {
 		mState.glStateCache.depthStencil.depthWriteEnable = mState.pipeline->depthStencilState().depthWriteEnable;
-		glDepthMask(mState.pipeline->depthStencilState().depthWriteEnable ? GL_TRUE : GL_FALSE);
+		glDepthMask(mState.glStateCache.depthStencil.depthWriteEnable ? GL_TRUE : GL_FALSE);
 	}
 
 	if (mState.glStateCache.depthStencil.depthCompareOp != mState.pipeline->depthStencilState().depthCompareOp &&
 	    mState.pipeline->depthStencilState().depthCompareOp != CompareOp::Never) {
 		mState.glStateCache.depthStencil.depthCompareOp = mState.pipeline->depthStencilState().depthCompareOp;
-		glDepthFunc(std::to_underlying(mState.pipeline->depthStencilState().depthCompareOp));
+		glDepthFunc(std::to_underlying(mState.glStateCache.depthStencil.depthCompareOp));
 	}
 
 	if (mState.glStateCache.depthStencil.stencilTestEnable != mState.pipeline->depthStencilState().stencilTestEnable) {
 		mState.glStateCache.depthStencil.stencilTestEnable = mState.pipeline->depthStencilState().stencilTestEnable;
 
-		if (mState.pipeline->depthStencilState().stencilTestEnable) {
+		if (mState.glStateCache.depthStencil.stencilTestEnable) {
 			glEnable(GL_STENCIL_TEST);
 		} else {
 			glDisable(GL_STENCIL_TEST);
@@ -75,12 +75,12 @@ void GraphicsEncoder::bindPipeline(GraphicsPipeline& pipeline) {
 	if (mState.glStateCache.cull.cullMode != mState.pipeline->rasterizationState().cullMode) {
 		mState.glStateCache.cull.cullMode = mState.pipeline->rasterizationState().cullMode;
 
-		setCullMode(mState.pipeline->rasterizationState().cullMode);
+		setCullMode(mState.glStateCache.cull.cullMode);
 	}
 
 	if (mState.glStateCache.cull.frontFace != mState.pipeline->rasterizationState().frontFace) {
 		mState.glStateCache.cull.frontFace = mState.pipeline->rasterizationState().frontFace;
-		glFrontFace(std::to_underlying(mState.pipeline->rasterizationState().frontFace));
+		glFrontFace(std::to_underlying(mState.glStateCache.cull.frontFace));
 	}
 
 	if (mState.glStateCache.aa.samples != mState.pipeline->multisampleState().rasterizationSamples) {
@@ -96,7 +96,7 @@ void GraphicsEncoder::bindPipeline(GraphicsPipeline& pipeline) {
 	if (mState.glStateCache.blend.blendEnable != mState.pipeline->colorBlendState().blendEnable) {
 		mState.glStateCache.blend.blendEnable = mState.pipeline->colorBlendState().blendEnable;
 
-		if (mState.pipeline->colorBlendState().blendEnable) {
+		if (mState.glStateCache.blend.blendEnable) {
 			glEnable(GL_BLEND);
 			glBlendFuncSeparate(
 				std::to_underlying(mState.pipeline->colorBlendState().srcColorBlendFactor),
@@ -128,7 +128,7 @@ void GraphicsEncoder::bindPipeline(GraphicsPipeline& pipeline) {
 
 		glPolygonMode(
 			std::to_underlying(mState.pipeline->rasterizationState().polygonFace),
-			std::to_underlying(mState.pipeline->rasterizationState().polygonMode));
+			std::to_underlying(mState.glStateCache.polygon.polygonMode));
 	}
 
 	if (mState.glStateCache.handles.program != mState.pipeline->program()) {
