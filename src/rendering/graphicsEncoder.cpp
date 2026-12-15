@@ -141,7 +141,8 @@ void GraphicsEncoder::bindPipeline(GraphicsPipeline& pipeline) {
 void GraphicsEncoder::pushConstants(const void* data) const {
 	for (const auto& [constants, count, baseOffset]: mState.pipeline->layout().pushConstants) {
 		for (int i = 0; i < count; ++i) {
-			pushConstant(constants[i].name, static_cast<const std::byte*>(data) + baseOffset + constants[i].offset, constants[i].type);
+			pushConstant(constants[i].name, static_cast<const std::byte*>(data) + baseOffset + constants[i].offset,
+			             constants[i].type);
 		}
 	}
 }
@@ -157,12 +158,14 @@ void GraphicsEncoder::bindDescriptorSet(const DescriptorSetLayout& layout, const
 			case DescriptorType::UniformBuffer: {
 				const auto& buffer = descriptor.resRef<GPUBuffer>();
 
-				glBindBufferRange(std::to_underlying(buffer.target()), descBinding.binding, buffer.handle(), 0, buffer.size());
+				glBindBufferRange(std::to_underlying(buffer.target()), descBinding.binding, buffer.handle(), 0,
+				                  buffer.size());
 				break;
 			}
 
-			case DescriptorType::SampledImage:{
-				if (const auto& texture = descriptor.resRef<GPUTexture>(); mState.bindingCache.textures[descBinding.binding] != texture.id()) {
+			case DescriptorType::SampledImage: {
+				if (const auto& texture = descriptor.resRef<GPUTexture>();
+					mState.bindingCache.textures[descBinding.binding] != texture.id()) {
 					mState.bindingCache.textures[descBinding.binding] = texture.id();
 					glActiveTexture(GL_TEXTURE0 + descBinding.binding);
 					glBindTexture(std::to_underlying(texture.target()), texture.id());
@@ -226,13 +229,18 @@ void GraphicsEncoder::clearFrameBuffer(const ClearMask mask) const {
 }
 
 void GraphicsEncoder::draw(const size_t vertexCount) const {
-	glDrawArrays(std::to_underlying(mState.pipeline->primitiveAssemblyState().topology), 0,
-	             static_cast<int32_t>(vertexCount));
+	glDrawArrays(
+		std::to_underlying(mState.pipeline->primitiveAssemblyState().topology),
+		0,
+		static_cast<int32_t>(vertexCount));
 }
 
 void GraphicsEncoder::drawIndexed(const size_t indexCount) const {
-	glDrawElements(std::to_underlying(mState.pipeline->primitiveAssemblyState().topology),
-	               static_cast<int32_t>(indexCount), GL_UNSIGNED_INT, nullptr);
+	glDrawElements(
+		std::to_underlying(mState.pipeline->primitiveAssemblyState().topology),
+		static_cast<int32_t>(indexCount),
+		GL_UNSIGNED_INT,
+		nullptr);
 }
 
 void GraphicsEncoder::drawInstanced(const size_t indexCount, const uint32_t count) const {
