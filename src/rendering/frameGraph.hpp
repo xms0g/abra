@@ -18,13 +18,13 @@ public:
 	[[nodiscard]]
 	uint32_t getResourceID(std::string_view name) const;
 
-	void addPass(std::string name,
+	void addPass(std::string_view name,
 	             std::unique_ptr<IPass> pass,
 	             std::vector<std::string> inputs,
 	             std::vector<std::string> outputs,
 	             bool active);
 
-	FrameBuffer& addResource(std::string key, std::unique_ptr<FrameBuffer> resource);
+	FrameBuffer& addResource(std::string_view key, std::unique_ptr<FrameBuffer> resource);
 
 	void compile();
 
@@ -42,7 +42,7 @@ private:
 
 		PassNode();
 
-		PassNode(std::string name,
+		PassNode(std::string_view name,
 		         std::unique_ptr<IPass> pass,
 		         std::vector<std::string> inputs,
 		         std::vector<std::string> outputs,

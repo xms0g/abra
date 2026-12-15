@@ -290,8 +290,11 @@ void Renderer::createFrameBuffers() {
 
 			mEncoder.bindFrameBuffer(sceneBuffer);
 
-			auto colorFPMult = GPUTexture::generateColorAttachmentFPMultisampled(sceneBuffer.width(), sceneBuffer.height(), sampleCount);
-			auto rbMulti = RenderBuffer{InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount};
+			auto colorFPMult = GPUTexture::generateColorAttachmentFPMultisampled(
+				sceneBuffer.width(), sceneBuffer.height(), sampleCount);
+			auto rbMulti = RenderBuffer{
+				InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount
+			};
 
 			sceneBuffer.attachColor(colorFPMult)
 					.attachDepth(rbMulti)
@@ -307,8 +310,11 @@ void Renderer::createFrameBuffers() {
 					.checkStatus();
 
 			mEncoder.bindFrameBuffer(sceneBuffer);
-			auto colorMulti = GPUTexture::generateColorAttachmentMultisampled(sceneBuffer.width(), sceneBuffer.height(), sampleCount);
-			auto rbMulti = RenderBuffer{InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount};
+			auto colorMulti = GPUTexture::generateColorAttachmentMultisampled(
+				sceneBuffer.width(), sceneBuffer.height(), sampleCount);
+			auto rbMulti = RenderBuffer{
+				InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount
+			};
 
 			sceneBuffer.attachColor(colorMulti)
 					.attachDepth(rbMulti)
@@ -382,9 +388,11 @@ void Renderer::createFrameBuffers() {
 			.checkStatus();
 
 	// Shadow Maps
-	auto& directional = mGraph.addResource("directional", std::make_unique<FrameBuffer>(
-		                                       CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
-		                                       CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
+	auto& directional = mGraph.addResource(
+		"directional",
+		std::make_unique<FrameBuffer>(
+			CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
+			CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
 
 	mEncoder.bindFrameBuffer(directional);
 
@@ -393,30 +401,36 @@ void Renderer::createFrameBuffers() {
 			.configureDrawBuffers()
 			.checkStatus();
 
-	auto& point = mGraph.addResource("point", std::make_unique<FrameBuffer>(
-		                                 CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
-		                                 CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
+	auto& point = mGraph.addResource(
+		"point",
+		std::make_unique<FrameBuffer>(
+			CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
+			CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
 
 	mEncoder.bindFrameBuffer(point);
 
-	auto depthPoint = GPUTexture::generateDepthAttachmentCubemapArray(point.width(), point.height(),CONFIG_MANAGER.get<int32_t>("light.max_point"));
+	auto depthPoint = GPUTexture::generateDepthAttachmentCubemapArray(
+		point.width(), point.height(), CONFIG_MANAGER.get<int32_t>("light.max_point"));
 	point.attachDepth(depthPoint)
 			.configureDrawBuffers()
 			.checkStatus();
 
-	auto& spot = mGraph.addResource("spot", std::make_unique<FrameBuffer>(
-		                                CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
-		                                CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
+	auto& spot = mGraph.addResource(
+		"spot",
+		std::make_unique<FrameBuffer>(
+			CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
+			CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
 
 	mEncoder.bindFrameBuffer(spot);
 
-	auto depthSpot = GPUTexture::generateDepthAttachmentArray(spot.width(), spot.height(),CONFIG_MANAGER.get<int32_t>("light.max_spot"));
+	auto depthSpot = GPUTexture::generateDepthAttachmentArray(
+		spot.width(), spot.height(), CONFIG_MANAGER.get<int32_t>("light.max_spot"));
 	spot.attachDepth(depthSpot)
 			.configureDrawBuffers()
 			.checkStatus();
 
 	// PostProcess Render Targets
-	auto addPPRenderTarget = [&](const std::string& name) {
+	auto addPPRenderTarget = [&](const std::string_view name) {
 		auto& target = mGraph.addResource(name, std::make_unique<FrameBuffer>(width, height));
 
 		mEncoder.bindFrameBuffer(target);
@@ -746,7 +760,9 @@ void Renderer::createPrefilterMap(const GPUTexture& environment) {
 	encoder.bindDescriptorSet(passLayout, descriptorSet);
 
 	encoder.bindFrameBuffer(*mPBRBuffers.prefilter);
-	encoder.setViewport({.x = 0, .y = 0, .width = mPBRBuffers.prefilter->width(), .height = mPBRBuffers.prefilter->height()});
+	encoder.setViewport({
+		.x = 0, .y = 0, .width = mPBRBuffers.prefilter->width(), .height = mPBRBuffers.prefilter->height()
+	});
 
 	constexpr int32_t mipLevels = 5;
 	const int32_t prefilterMapSize = CONFIG_MANAGER.get<int32_t>("PBR.prefilterMap.size");
@@ -847,7 +863,8 @@ void Renderer::createBrdfLUT() {
 	encoder.bindFrameBuffer(*mPBRBuffers.brdfLUT);
 	encoder.clearFrameBuffer(ClearMask::Color);
 
-	encoder.setViewport({.x = 0, .y = 0, .width = mPBRBuffers.brdfLUT->width(), .height = mPBRBuffers.brdfLUT->height()});
+	encoder.setViewport(
+		{.x = 0, .y = 0, .width = mPBRBuffers.brdfLUT->width(), .height = mPBRBuffers.brdfLUT->height()});
 
 	encoder.bindVertexArray(dummyVAO.id());
 	encoder.draw(3);

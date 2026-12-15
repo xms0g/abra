@@ -1,5 +1,4 @@
 #include "frameGraph.hpp"
-#include <numeric>
 #include <queue>
 #include <utility>
 #include "graphicsEncoder.hpp"
@@ -18,22 +17,17 @@ uint32_t FrameGraph::getResourceID(const std::string_view name) const {
 	return it->second;
 }
 
-void FrameGraph::addPass(std::string name,
+void FrameGraph::addPass(const std::string_view name,
                          std::unique_ptr<IPass> pass,
                          std::vector<std::string> inputs,
                          std::vector<std::string> outputs,
                          const bool active) {
-	mPasses.emplace_back(
-		std::move(name),
-		std::move(pass),
-		std::move(inputs),
-		std::move(outputs),
-		active);
+	mPasses.emplace_back(name, std::move(pass), std::move(inputs),std::move(outputs), active);
 }
 
-FrameBuffer& FrameGraph::addResource(std::string key, std::unique_ptr<FrameBuffer> resource) {
+FrameBuffer& FrameGraph::addResource(const std::string_view key, std::unique_ptr<FrameBuffer> resource) {
 	mResources.emplace_back(std::move(resource));
-	mResourcesIDs.emplace(std::move(key), mResources.size() - 1);
+	mResourcesIDs.emplace(key, mResources.size() - 1);
 
 	return *mResources.back();
 }
@@ -118,12 +112,12 @@ void FrameGraph::execute(const RenderContext& ctx, GraphicsEncoder& encoder) con
 
 FrameGraph::PassNode::PassNode() = default;
 
-FrameGraph::PassNode::PassNode(std::string name,
+FrameGraph::PassNode::PassNode(const std::string_view name,
                                std::unique_ptr<IPass> pass,
                                std::vector<std::string> inputs,
                                std::vector<std::string> outputs,
                                const bool isActive)
-	: name(std::move(name)),
+	: name(name),
 	  pass(std::move(pass)),
 	  inputs(std::move(inputs)),
 	  outputs(std::move(outputs)),
