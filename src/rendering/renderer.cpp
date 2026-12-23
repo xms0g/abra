@@ -430,8 +430,8 @@ void Renderer::createFrameBuffers() {
 			.checkStatus();
 
 	// PostProcess Render Targets
-	auto addPPRenderTarget = [&](const std::string_view name) {
-		auto& target = mGraph.addResource(name, std::make_unique<FrameBuffer>(width, height));
+	auto addPPRenderTarget = [&](const std::string_view name, const int32_t divisor = 1) {
+		auto& target = mGraph.addResource(name, std::make_unique<FrameBuffer>(width / divisor, height / divisor));
 
 		mEncoder.bindFrameBuffer(target);
 		if (CONFIG_MANAGER.get<bool>("hdr.enabled")) {
@@ -448,6 +448,8 @@ void Renderer::createFrameBuffers() {
 	addPPRenderTarget("pong");
 	addPPRenderTarget("bloomPing");
 	addPPRenderTarget("bloomPong");
+	addPPRenderTarget("lensFlarePing", 2);
+	addPPRenderTarget("lensFlarePong", 2);
 }
 
 void Renderer::configureSystems(EventBus& eventBus) {

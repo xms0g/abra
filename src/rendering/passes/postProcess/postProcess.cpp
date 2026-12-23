@@ -9,6 +9,7 @@
 #include "fxaa.hpp"
 #include "dof.hpp"
 #include "vignette.hpp"
+#include "lensFlare.hpp"
 #include "kernels.hpp"
 #include "../../shader.hpp"
 #include "../../graphicsEncoder.hpp"
@@ -30,6 +31,7 @@ void PostProcessPass::configure(const RenderContext& ctx,
 	mEffects = {
 		std::make_shared<DepthOfField>(*ctx.camera),
 		std::make_shared<Bloom>("Bloom", false),
+		std::make_shared<LensFlare>("Lens Flare", false),
 		std::make_shared<ToneMapping>("Tone Mapping", false),
 		std::make_shared<Grayscale>("Grayscale", false),
 		std::make_shared<Sepia>("Sepia", false),
