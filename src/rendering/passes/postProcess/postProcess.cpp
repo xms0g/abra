@@ -1,3 +1,4 @@
+
 #include "postProcess.hpp"
 #include "grayscale.hpp"
 #include "sepia.hpp"
@@ -7,6 +8,7 @@
 #include "toneMapping.hpp"
 #include "kernel.hpp"
 #include "fxaa.hpp"
+#include "dof.hpp"
 #include "kernels.hpp"
 #include "../../shader.hpp"
 #include "../../graphicsEncoder.hpp"
@@ -14,6 +16,8 @@
 #include "../../buffers/frameBuffer.hpp"
 #include "../../../event/eventBus.hpp"
 #include "../../../event/events/guiPostProcessEvent.hpp"
+#include "../../context/renderContext.hpp"
+#include "../../../config/configManager.hpp"
 
 PostProcessPass::PostProcessPass() = default;
 
@@ -24,6 +28,7 @@ void PostProcessPass::configure(const RenderContext& ctx,
                                 GraphicsEncoder& encoder,
                                 EventBus& eventBus) {
 	mEffects = {
+		std::make_shared<DepthOfField>(*ctx.camera),
 		std::make_shared<Bloom>("Bloom", false),
 		std::make_shared<ToneMapping>("Tone Mapping", false),
 		std::make_shared<Grayscale>("Grayscale", false),
@@ -50,7 +55,7 @@ void PostProcessPass::configure(const RenderContext& ctx,
 		}
 	});
 
-	mIndexes.sceneBuffer = graph.getResourceID("sceneBuffer");
+	mIndexes.sceneBuffer = graph.getResourceID(CONFIG_MANAGER.get<bool>("msaa.enabled") ? "intermediateBuffer" : "sceneBuffer");
 	mRenderTargets = {&graph.getResource(graph.getResourceID("ping")), &graph.getResource(graph.getResourceID("pong"))};
 
 	DescriptorSet pingDescSet{};
@@ -67,7 +72,8 @@ void PostProcessPass::execute(const RenderContext& ctx, const FrameGraph& graph,
 	bool toggle = false;
 
 	DescriptorSet sceneDescSet{};
-	sceneDescSet.write(0, *graph.getResource(mIndexes.sceneBuffer).texture());
+	const auto& scene = graph.getResource(mIndexes.sceneBuffer);
+	sceneDescSet.write(0, *scene.texture()).write(1, *scene.texture(1));
 
 	DescriptorSet* dscSet = &sceneDescSet;
 	for (const auto& effect: mEffects) {
