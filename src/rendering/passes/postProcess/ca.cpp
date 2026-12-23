@@ -3,11 +3,11 @@
 #include "../../graphicsEncoder.hpp"
 #include "../../../event/events/guiPostProcessEvent.hpp"
 
-CA::CA(const std::string& name, const bool enabled)
+ChromaticAberration::ChromaticAberration(const std::string& name, const bool enabled)
 	: BasePostEffect(name, enabled) {
 }
 
-void CA::configure(const FrameGraph& graph) {
+void ChromaticAberration::configure(const FrameGraph& graph) {
 	std::vector<PipelineShaderStage> stages;
 	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
 	stages.emplace_back(ShaderLoader::load("post-processing/ca.frag"), ShaderStageType::Fragment);
@@ -19,7 +19,7 @@ void CA::configure(const FrameGraph& graph) {
 	});
 }
 
-DescriptorSet* CA::render(GraphicsEncoder& encoder,
+DescriptorSet* ChromaticAberration::render(GraphicsEncoder& encoder,
                           DescriptorSet& dscSet,
                           DescriptorSet& renderTargetDscSet,
                           FrameBuffer* renderTarget) {
@@ -34,6 +34,6 @@ DescriptorSet* CA::render(GraphicsEncoder& encoder,
 	return &renderTargetDscSet;
 }
 
-void CA::updateFromEventImpl(const GuiPostProcessEvent& event) {
+void ChromaticAberration::updateFromEventImpl(const GuiPostProcessEvent& event) {
 	mIntensity = event.intensity;
 }

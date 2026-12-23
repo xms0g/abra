@@ -126,7 +126,10 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 		},
 		{
 			.name = "Tone Mapping", .enabled = false, .exposure = 1.1f, .intensity = 0.01f,
-			.renderExtraControls = [](Effect& self) { return ui::sliderFloat("Exposure", &self.exposure, 100.0f); }
+			.renderExtraControls = [](Effect& self) {
+				if (!self.enabled) return false;
+				return ui::sliderFloat("Exposure", &self.exposure, 100.0f);
+			}
 		},
 		{
 			.name = "Grayscale", .enabled = false, .exposure = 1.1f, .intensity = 0.01f,
@@ -151,6 +154,7 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 		{
 			.name = "Chromatic Aberration", .enabled = false, .exposure = 1.1f, .intensity = 0.01f,
 			.renderExtraControls = [](Effect& self) {
+				if (!self.enabled) return false;
 				return ui::sliderFloat("Intensity", &self.intensity, 100.0f, 0.01f, 0.1f);
 			}
 		},

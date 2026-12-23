@@ -3,9 +3,9 @@
 
 class FrameBuffer;
 
-class CA final : public BasePostEffect {
+class ChromaticAberration final : public BasePostEffect {
 public:
-	explicit CA(const std::string& name, bool enabled = false);
+	explicit ChromaticAberration(const std::string& name, bool enabled = false);
 
 	void configure(const FrameGraph& graph) override;
 
