@@ -69,8 +69,7 @@ void GraphicsPipeline::bind() const {
 	mState.shader.bind();
 }
 
-GraphicsPipeline GraphicsPipeline::createFullscreenQuadPipeline(std::vector<PipelineShaderStage> stages,
-                                                                const DescriptorSetLayout& layout) {
+GraphicsPipeline GraphicsPipeline::createFullscreenQuadPipeline(const std::string_view fragmentShader, const DescriptorSetLayout& layout) {
 	constexpr PipelinePrimitiveAssemblyState primitiveAssemblyState = {
 		.topology = PrimitiveTopology::Triangles,
 	};
@@ -91,6 +90,10 @@ GraphicsPipeline GraphicsPipeline::createFullscreenQuadPipeline(std::vector<Pipe
 	constexpr PipelineColorBlendState colorBlendState = {
 		.blendEnable = false,
 	};
+
+	std::vector<PipelineShaderStage> stages;
+	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
+	stages.emplace_back(ShaderLoader::load(fragmentShader), ShaderStageType::Fragment);
 
 	PipelineRenderingInfo pipelineInfo = {
 		.primitiveAssemblyState = primitiveAssemblyState,

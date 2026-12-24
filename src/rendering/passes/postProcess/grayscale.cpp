@@ -10,11 +10,7 @@ Grayscale::Grayscale(const std::string& name, const bool enabled)
 }
 
 void Grayscale::configure(const FrameGraph& graph) {
-	std::vector<PipelineShaderStage> stages;
-	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
-	stages.emplace_back(ShaderLoader::load("post-processing/grayscale.frag"), ShaderStageType::Fragment);
-
-	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline(stages, {
+	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/grayscale.frag", {
 		.bindings = {
 			{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}
 		}

@@ -4,33 +4,25 @@
 #include "../../frameGraph.hpp"
 #include "../../buffers/frameBuffer.hpp"
 
-namespace {
-GraphicsPipeline createPipeline(const std::string& fragmentShader, const std::vector<DescriptorBinding>& bindings) {
-	std::vector<PipelineShaderStage> stages;
-	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
-	stages.emplace_back(ShaderLoader::load(fragmentShader), ShaderStageType::Fragment);
-
-	return GraphicsPipeline::createFullscreenQuadPipeline(stages, {.bindings = bindings});
-}
-}
-
 LensFlare::LensFlare(const std::string& name, const bool enabled)
 	: BasePostEffect(name, enabled) {
 }
 
 void LensFlare::configure(const FrameGraph& graph) {
-	mBrightFilterPipeline = createPipeline("post-processing/lensFlare/brightFilter.frag", {
-		{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}
+	mBrightFilterPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/lensFlare/brightFilter.frag", {
+		{{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}}
 	});
-	mBlurPipeline = createPipeline("post-processing/bloom/blur.frag", {
-		{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}
+	mBlurPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/bloom/blur.frag", {
+		{{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}}
 	});
-	mGhostPipeline = createPipeline("post-processing/lensFlare/ghosts.frag", {
-		{.name = "brightTexture", .type = DescriptorType::SampledImage, .binding = 0}
+	mGhostPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/lensFlare/ghosts.frag", {
+		{{.name = "brightTexture", .type = DescriptorType::SampledImage, .binding = 0}}
 	});
-	mCombinePipeline = createPipeline("post-processing/lensFlare/combine.frag", {
-		{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0},
+	mCombinePipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/lensFlare/combine.frag", {
+		{
+			{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0},
 		{.name = "flareTexture", .type = DescriptorType::SampledImage, .binding = 1}
+		}
 	});
 
 	mRenderTargets = {

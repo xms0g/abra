@@ -9,11 +9,7 @@ DepthOfField::DepthOfField(const Camera& camera)
 }
 
 void DepthOfField::configure(const FrameGraph& graph) {
-	std::vector<PipelineShaderStage> stages;
-	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
-	stages.emplace_back(ShaderLoader::load("post-processing/dof.frag"), ShaderStageType::Fragment);
-
-	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline(stages,  {
+	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/dof.frag",  {
 		.bindings = {
 			{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0},
 			{.name = "sceneDepth", .type = DescriptorType::SampledImage, .binding = 1}

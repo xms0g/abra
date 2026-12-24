@@ -11,11 +11,7 @@ Kernel::Kernel(const std::string& name, const float* kernel, const bool enabled)
 }
 
 void Kernel::configure(const FrameGraph& graph) {
-	std::vector<PipelineShaderStage> stages;
-	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
-	stages.emplace_back(ShaderLoader::load("post-processing/kernel.frag"), ShaderStageType::Fragment);
-
-	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline(stages, {
+	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/kernel.frag", {
 		.bindings = {
 			{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}
 		}

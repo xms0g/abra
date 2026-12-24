@@ -30,5 +30,7 @@ private:
 
 	std::array<FrameBuffer*, 2> mRenderTargets{};
 	std::array<DescriptorSet, 2> mRenderTargetsDescSets{};
-	std::array<GraphicsPipeline, 3> mPipelines;
+	GraphicsPipeline mBrightFilterPipeline;
+	GraphicsPipeline mBlurPipeline;
+	GraphicsPipeline mCombinePipeline;
 };

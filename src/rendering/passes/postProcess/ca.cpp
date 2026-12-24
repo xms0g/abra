@@ -8,11 +8,7 @@ ChromaticAberration::ChromaticAberration(const std::string& name, const bool ena
 }
 
 void ChromaticAberration::configure(const FrameGraph& graph) {
-	std::vector<PipelineShaderStage> stages;
-	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
-	stages.emplace_back(ShaderLoader::load("post-processing/ca.frag"), ShaderStageType::Fragment);
-
-	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline(stages,  {
+	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/ca.frag",  {
 		.bindings = {
 			{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}
 		}

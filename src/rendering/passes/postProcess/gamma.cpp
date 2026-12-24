@@ -9,11 +9,7 @@ Gamma::Gamma(const std::string& name, const bool enabled)
 }
 
 void Gamma::configure(const FrameGraph& graph) {
-	std::vector<PipelineShaderStage> stages;
-	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
-	stages.emplace_back(ShaderLoader::load("post-processing/gamma.frag"), ShaderStageType::Fragment);
-
-	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline(stages, {
+	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline("post-processing/gamma.frag", {
 		.bindings = {
 			{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}
 		}

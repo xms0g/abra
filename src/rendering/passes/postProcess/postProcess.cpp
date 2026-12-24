@@ -48,11 +48,7 @@ void PostProcessPass::configure(const RenderContext& ctx,
 		effect->configure(graph);
 	}
 
-	std::vector<PipelineShaderStage> stages;
-	stages.emplace_back(ShaderLoader::load("models/quad2.vert"), ShaderStageType::Vertex);
-	stages.emplace_back(ShaderLoader::load("models/quad.frag"), ShaderStageType::Fragment);
-
-	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline(stages, {
+	mPipeline = GraphicsPipeline::createFullscreenQuadPipeline("models/quad.frag", {
 		.bindings = {
 			{.name = "screenTexture", .type = DescriptorType::SampledImage, .binding = 0}
 		}

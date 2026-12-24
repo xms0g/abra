@@ -203,8 +203,7 @@ public:
 	template<typename T>
 	void setValue(std::string_view name, const T* value, uint32_t count);
 
-	static GraphicsPipeline createFullscreenQuadPipeline(std::vector<PipelineShaderStage> stages,
-	                                                     const DescriptorSetLayout& layout);
+	static GraphicsPipeline createFullscreenQuadPipeline(std::string_view fragmentShader, const DescriptorSetLayout& layout);
 
 private:
 	struct PipelineState {
