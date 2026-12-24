@@ -120,8 +120,6 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 		float focusDistance{5.0f};
 		float blurRadius{6.0f};
 		float vignetteRadius{0.4f};
-		float flareThreshold{0.9f};
-		float flareHaloRadius{0.4f};
 
 		bool (* renderExtraControls)(Effect&){nullptr};
 	} static effects[] = {
@@ -137,16 +135,6 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 		{
 			.name = "Bloom", .enabled = false, .exposure = 1.1f, .intensity = 0.01f,
 			.renderExtraControls = [](Effect& self) { return false; }
-		},
-		{
-			.name = "Lens Flare", .enabled = false, .exposure = 1.1f, .intensity = 0.3f,
-			.renderExtraControls = [](Effect& self) {
-				if (!self.enabled) return false;
-				bool changed = ui::sliderFloat("Flare intensity", &self.intensity, 130.0f, 0.0f, 2.0f);
-				changed |= ui::sliderFloat("Flare threshold", &self.flareThreshold, 130.0f, 0.1f, 5.0f);
-				changed |= ui::sliderFloat("Halo radius", &self.flareHaloRadius, 130.0f, 0.0f, 0.8f);
-				return changed;
-			}
 		},
 		{
 			.name = "Tone Mapping", .enabled = false, .exposure = 1.1f, .intensity = 0.01f,
@@ -218,9 +206,7 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 					fx.intensity,
 					fx.focusDistance,
 					fx.blurRadius,
-					fx.vignetteRadius,
-					fx.flareThreshold,
-					fx.flareHaloRadius);
+					fx.vignetteRadius);
 			}
 		}
 		ImGui::TreePop();
