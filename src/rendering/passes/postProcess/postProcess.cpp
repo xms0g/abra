@@ -1,3 +1,4 @@
+
 #include "postProcess.hpp"
 #include "grayscale.hpp"
 #include "sepia.hpp"
@@ -8,7 +9,6 @@
 #include "kernel.hpp"
 #include "fxaa.hpp"
 #include "dof.hpp"
-#include "vignette.hpp"
 #include "kernels.hpp"
 #include "../../shader.hpp"
 #include "../../graphicsEncoder.hpp"
@@ -37,7 +37,6 @@ void PostProcessPass::configure(const RenderContext& ctx,
 		std::make_shared<Kernel>("Edge Detection", edgeKernel, false),
 		std::make_shared<Kernel>("Sharpen", sharpenKernel, false),
 		std::make_shared<ChromaticAberration>("Chromatic Aberration", false),
-		std::make_shared<Vignette>("Vignette", false),
 		std::make_shared<Gamma>("Gamma Correction", true),
 		std::make_shared<FXAA>("FXAA", false),
 	};

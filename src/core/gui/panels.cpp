@@ -119,7 +119,6 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 		float intensity{};
 		float focusDistance{5.0f};
 		float blurRadius{6.0f};
-		float vignetteRadius{0.4f};
 
 		bool (* renderExtraControls)(Effect&){nullptr};
 	} static effects[] = {
@@ -171,15 +170,6 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 			}
 		},
 		{
-			.name = "Vignette", .enabled = false, .exposure = 1.1f, .intensity = 0.5f,
-			.renderExtraControls = [](Effect& self) {
-				if (!self.enabled) return false;
-				bool changed = ui::sliderFloat("Vignette intensity", &self.intensity, 130.0f, 0.0f, 1.0f);
-				changed |= ui::sliderFloat("Vignette radius", &self.vignetteRadius, 130.0f, 0.0f, 0.95f);
-				return changed;
-			}
-		},
-		{
 			.name = "Gamma Correction", .enabled = true, .exposure = 1.1f, .intensity = 0.01f,
 			.renderExtraControls = [](Effect& self) { return false; }
 		},
@@ -199,14 +189,7 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 			isDirty |= fx.renderExtraControls(fx);
 
 			if (isDirty) {
-				eventBus.emitEvent<GuiPostProcessEvent>(
-					i,
-					fx.enabled,
-					fx.exposure,
-					fx.intensity,
-					fx.focusDistance,
-					fx.blurRadius,
-					fx.vignetteRadius);
+				eventBus.emitEvent<GuiPostProcessEvent>(i, fx.enabled, fx.exposure, fx.intensity, fx.focusDistance, fx.blurRadius);
 			}
 		}
 		ImGui::TreePop();

@@ -3,14 +3,13 @@
 
 struct GuiPostProcessEvent : Event {
 	explicit GuiPostProcessEvent(const uint32_t i, const bool e, const float exp, const float intens,
-	                             const float focus, const float radius, const float vigRadius)
+	                             const float focus, const float radius)
 		: id(i),
 		  enabled(e),
 		  exposure(exp),
 		  intensity(intens),
 		  focusDistance(focus),
-		  blurRadius(radius),
-		  vignetteRadius(vigRadius) {
+		  blurRadius(radius) {
 	}
 
 	uint32_t id;
@@ -19,5 +18,4 @@ struct GuiPostProcessEvent : Event {
 	float intensity;
 	float focusDistance;
 	float blurRadius;
-	float vignetteRadius;
 };
