@@ -18,5 +18,4 @@ void ResolvePass::execute(const RenderContext& ctx, const FrameGraph& graph, Gra
 	const auto& sceneBuffer = graph.getResource(mIndexes.sceneBuffer);
 	const auto& intermediateBuffer = graph.getResource(mIndexes.intermediateBuffer);
 	encoder.blitFramebuffer(sceneBuffer, intermediateBuffer, BlitMask::Color);
-	encoder.blitFramebuffer(sceneBuffer, intermediateBuffer, BlitMask::Depth);
 }

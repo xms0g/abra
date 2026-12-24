@@ -117,20 +117,9 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 		bool enabled{};
 		float exposure{};
 		float intensity{};
-		float focusDistance{5.0f};
-		float blurRadius{6.0f};
 
 		bool (* renderExtraControls)(Effect&){nullptr};
 	} static effects[] = {
-		{
-			.name = "Depth of Field",
-			.renderExtraControls = [](Effect& self) {
-				if (!self.enabled) return false;
-				bool changed = ui::sliderFloat("Focus distance", &self.focusDistance, 130.0f, 0.1f, 200.0f);
-				changed |= ui::sliderFloat("Blur radius (px)", &self.blurRadius, 130.0f, 0.0f, 12.0f);
-				return changed;
-			}
-		},
 		{
 			.name = "Bloom", .enabled = false, .exposure = 1.1f, .intensity = 0.01f,
 			.renderExtraControls = [](Effect& self) { return false; }
@@ -189,7 +178,7 @@ void GuiPanels::renderPostProcessPanel(EventBus& eventBus) {
 			isDirty |= fx.renderExtraControls(fx);
 
 			if (isDirty) {
-				eventBus.emitEvent<GuiPostProcessEvent>(i, fx.enabled, fx.exposure, fx.intensity, fx.focusDistance, fx.blurRadius);
+				eventBus.emitEvent<GuiPostProcessEvent>(i, fx.enabled, fx.exposure, fx.intensity);
 			}
 		}
 		ImGui::TreePop();

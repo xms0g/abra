@@ -233,17 +233,17 @@ void Renderer::createRenderPasses(EventBus& eventBus) {
 		!mQueueRegistry.fetchQueue<RenderGroup>("terrain").isEmpty()
 	);
 	mGraph.addPass(
-		"SkyboxPass",
-		std::make_unique<SkyboxPass>(),
-		{"sceneBuffer"},
-		{"sceneBuffer"},
-		true);
-	mGraph.addPass(
 		"ResolvePass",
 		std::make_unique<ResolvePass>(),
 		{"sceneBuffer"},
 		{"intermediateBuffer"},
 		CONFIG_MANAGER.get<bool>("msaa.enabled"));
+	mGraph.addPass(
+		"SkyboxPass",
+		std::make_unique<SkyboxPass>(),
+		{"sceneBuffer"},
+		{"sceneBuffer"},
+		true);
 	mGraph.addPass(
 		"CullingPass",
 		std::make_unique<CullingPass>(),
@@ -253,7 +253,7 @@ void Renderer::createRenderPasses(EventBus& eventBus) {
 	mGraph.addPass(
 		"PostProcessPass",
 		std::make_unique<PostProcessPass>(),
-		{CONFIG_MANAGER.get<bool>("msaa.enabled") ? "intermediateBuffer" : "sceneBuffer"},
+		{"sceneBuffer"},
 		{"frameBuffer"},
 		true);
 
@@ -281,10 +281,10 @@ void Renderer::createFrameBuffers() {
 
 		if (CONFIG_MANAGER.get<bool>("hdr.enabled")) {
 			auto color = GPUTexture::generateColorAttachmentFP(intermediateBuffer.width(), intermediateBuffer.height());
-			auto depth = GPUTexture::generateDepthAttachment(intermediateBuffer.width(), intermediateBuffer.height());
+			auto rb = RenderBuffer{InternalFormat::Depth24, intermediateBuffer.width(), intermediateBuffer.height()};
 
 			intermediateBuffer.attachColor(color)
-					.attachDepth(depth)
+					.attachDepth(rb)
 					.configureDrawBuffers()
 					.checkStatus();
 
@@ -302,10 +302,10 @@ void Renderer::createFrameBuffers() {
 					.checkStatus();
 		} else {
 			auto color = GPUTexture::generateColorAttachment(intermediateBuffer.width(), intermediateBuffer.height());
-			auto depth = GPUTexture::generateDepthAttachment(intermediateBuffer.width(), intermediateBuffer.height());
+			auto rb = RenderBuffer{InternalFormat::Depth24, intermediateBuffer.width(), intermediateBuffer.height()};
 
 			intermediateBuffer.attachColor(color)
-					.attachDepth(depth)
+					.attachDepth(rb)
 					.configureDrawBuffers()
 					.checkStatus();
 
@@ -325,18 +325,18 @@ void Renderer::createFrameBuffers() {
 		mEncoder.bindFrameBuffer(sceneBuffer);
 		if (CONFIG_MANAGER.get<bool>("hdr.enabled")) {
 			auto color = GPUTexture::generateColorAttachmentFP(sceneBuffer.width(), sceneBuffer.height());
-			auto depth = GPUTexture::generateDepthAttachment(sceneBuffer.width(), sceneBuffer.height());
+			auto rbDepth = RenderBuffer{InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height()};
 
 			sceneBuffer.attachColor(color)
-					.attachDepth(depth)
+					.attachDepth(rbDepth)
 					.configureDrawBuffers()
 					.checkStatus();
 		} else {
 			auto color = GPUTexture::generateColorAttachment(sceneBuffer.width(), sceneBuffer.height());
-			auto depth = GPUTexture::generateDepthAttachment(sceneBuffer.width(), sceneBuffer.height());
+			auto rbDepth = RenderBuffer{InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height()};
 
 			sceneBuffer.attachColor(color)
-					.attachDepth(depth)
+					.attachDepth(rbDepth)
 					.configureDrawBuffers()
 					.checkStatus();
 		}
