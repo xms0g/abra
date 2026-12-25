@@ -21,15 +21,10 @@ public:
 	void execute(const RenderContext& ctx, const FrameGraph& graph, GraphicsEncoder& encoder) override;
 
 private:
-	struct ResourceIndexes {
-		uint32_t sceneBuffer;
-	};
-
 	void prepareInstanceBuffer(const RenderContext& ctx);
 
 	void uploadInstanceData() const;
 
-	ResourceIndexes mIndexes{};
 	GraphicsPipeline mPipeline{};
 	std::unique_ptr<VertexBuffer> mVBO;
 	std::span<RenderInstanceGroup> mObjects;

@@ -110,9 +110,6 @@ void SSAOPass::configure(const RenderContext& ctx,
 	GraphicsPipelineCreateInfo blurCreateInfo = {.rendering = blurInfo, .layout = blurLayout};
 	mBlurPipeline = GraphicsPipeline{blurCreateInfo};
 
-	mIndexes.ssao = graph.getResourceID("ssao");
-	mIndexes.blur = graph.getResourceID("ssaoBlur");
-
 	const auto& gBuffer = graph.getResource(graph.getResourceID("gBuffer"));
 
 	DescriptorSet frameSet{};
@@ -131,7 +128,7 @@ void SSAOPass::execute(const RenderContext& ctx, const FrameGraph& graph, Graphi
 }
 
 void SSAOPass::ssao(const FrameGraph& graph, GraphicsEncoder& encoder) {
-	const auto& ssao = graph.getResource(mIndexes.ssao);
+	const auto& ssao = graph.getResource(graph.getResourceID("ssao"));
 
 	encoder.bindFrameBuffer(ssao);
 	encoder.clearFrameBuffer(ClearMask::Color);
@@ -142,7 +139,7 @@ void SSAOPass::ssao(const FrameGraph& graph, GraphicsEncoder& encoder) {
 }
 
 void SSAOPass::blur(const FrameGraph& graph, GraphicsEncoder& encoder) {
-	const auto& blur = graph.getResource(mIndexes.blur);
+	const auto& blur = graph.getResource(graph.getResourceID("ssaoBlur"));
 
 	encoder.bindFrameBuffer(blur);
 	encoder.clearFrameBuffer(ClearMask::Color);
@@ -151,7 +148,7 @@ void SSAOPass::blur(const FrameGraph& graph, GraphicsEncoder& encoder) {
 	encoder.bindPipeline(mBlurPipeline);
 
 	DescriptorSet ssaoSet{};
-	ssaoSet.write(0, *graph.getResource(mIndexes.ssao).texture());
+	ssaoSet.write(0, *graph.getResource(graph.getResourceID("ssao")).texture());
 	encoder.bindDescriptorSet(mBlurPipeline.layout().descriptorSets[0], ssaoSet);
 
 	encoder.draw(3);

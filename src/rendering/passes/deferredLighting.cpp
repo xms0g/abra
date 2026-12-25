@@ -134,10 +134,7 @@ void DeferredLightingPass::configure(const RenderContext& ctx,
 	GraphicsPipelineCreateInfo createInfo = {.rendering = info, .layout = layout};
 	mPipeline = GraphicsPipeline{createInfo};
 
-	mIndexes.gBuffer = graph.getResourceID("gBuffer");
-	mIndexes.sceneBuffer = graph.getResourceID("sceneBuffer");
-
-	const auto& gBuffer = graph.getResource(mIndexes.gBuffer);
+	const auto& gBuffer = graph.getResource(graph.getResourceID("gBuffer"));
 
 	DescriptorSet frameSet{};
 	frameSet.write(CONFIG_MANAGER.get<int32_t>("gBuffer.position.slot"),
@@ -167,8 +164,8 @@ void DeferredLightingPass::configure(const RenderContext& ctx,
 }
 
 void DeferredLightingPass::execute(const RenderContext& ctx, const FrameGraph& graph, GraphicsEncoder& encoder) {
-	const auto& gBuffer = graph.getResource(mIndexes.gBuffer);
-	const auto& sceneBuffer = graph.getResource(mIndexes.sceneBuffer);
+	const auto& gBuffer = graph.getResource(graph.getResourceID("gBuffer"));
+	const auto& sceneBuffer = graph.getResource(graph.getResourceID("sceneBuffer"));
 
 	encoder.blitFramebuffer(gBuffer, sceneBuffer, BlitMask::Depth);
 	encoder.bindFrameBuffer(sceneBuffer);

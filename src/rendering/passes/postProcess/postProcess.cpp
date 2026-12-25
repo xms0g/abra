@@ -46,7 +46,6 @@ void PostProcessPass::configure(const RenderContext& ctx,
 		}
 	});
 
-	mIndexes.sceneBuffer = graph.getResourceID("sceneBuffer");
 	mRenderTargets = {&graph.getResource(graph.getResourceID("ping")), &graph.getResource(graph.getResourceID("pong"))};
 
 	DescriptorSet pingDescSet{};
@@ -63,7 +62,7 @@ void PostProcessPass::execute(const RenderContext& ctx, const FrameGraph& graph,
 	bool toggle = false;
 
 	DescriptorSet sceneDescSet{};
-	sceneDescSet.write(0, *graph.getResource(mIndexes.sceneBuffer).texture());
+	sceneDescSet.write(0, *graph.getResource(graph.getResourceID("sceneBuffer")).texture());
 
 	DescriptorSet* dscSet = &sceneDescSet;
 	for (const auto& effect: mEffects) {

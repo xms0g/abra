@@ -68,7 +68,6 @@ void SkyboxPass::configure(const RenderContext& ctx,
 	GraphicsPipelineCreateInfo createInfo = {.rendering = info, .layout = layout};
 	mPipeline = GraphicsPipeline{createInfo};
 
-	mIndexes.sceneBuffer = graph.getResourceID("sceneBuffer");
 	mCommands = &ctx.queueRegistry->fetchQueue<DrawCommand>("SkyboxCommands");
 }
 
@@ -77,7 +76,7 @@ void SkyboxPass::execute(const RenderContext& ctx, const FrameGraph& graph, Grap
 	const auto pipelineCullMode = mPipeline.rasterizationState().cullMode;
 	const auto& materialLayout = mPipeline.layout().descriptorSets[0];
 
-	encoder.bindFrameBuffer(graph.getResource(mIndexes.sceneBuffer));
+	encoder.bindFrameBuffer(graph.getResource(graph.getResourceID("sceneBuffer")));
 	encoder.bindPipeline(mPipeline);
 	encoder.bindDescriptorSet(materialLayout, ctx.renderData->material.descriptorSets[cmd.material.idx]);
 

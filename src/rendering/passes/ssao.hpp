@@ -26,11 +26,6 @@ private:
 
 	void createNoiseTexture();
 
-	struct ResourceIndexes {
-		uint32_t ssao;
-		uint32_t blur;
-	} mIndexes{};
-
 	UniformBuffer mUBO{};
 	GPUTexture mNoiseTexture{};
 	GraphicsPipeline mSSAOPipeline{};

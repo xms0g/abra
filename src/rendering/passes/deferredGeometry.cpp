@@ -113,7 +113,6 @@ void DeferredGeometryPass::configure(const RenderContext& ctx,
 	GraphicsPipelineCreateInfo createInfo = {.rendering = info, .layout = layout};
 	mPipeline = GraphicsPipeline{createInfo};
 
-	mIndexes.gBuffer = graph.getResourceID("gBuffer");
 	mCommands = &ctx.queueRegistry->fetchQueue<DrawCommand>("DeferredCommands");
 }
 
@@ -121,7 +120,7 @@ void DeferredGeometryPass::execute(const RenderContext& ctx, const FrameGraph& g
 	const auto pipelineCullMode = mPipeline.rasterizationState().cullMode;
 	const auto& materialLayout = mPipeline.layout().descriptorSets[0];
 
-	encoder.bindFrameBuffer(graph.getResource(mIndexes.gBuffer));
+	encoder.bindFrameBuffer(graph.getResource(graph.getResourceID("gBuffer")));
 	encoder.clearFrameBuffer(ClearMask::Color | ClearMask::Depth);
 
 	encoder.bindPipeline(mPipeline);

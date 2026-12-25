@@ -92,12 +92,11 @@ void DebugPass::configure(const RenderContext& ctx,
 		GraphicsPipeline{wireframeCreateInfo},
 	};
 
-	mIndexes.sceneBuffer = graph.getResourceID("sceneBuffer");
 	mCommands = &ctx.queueRegistry->fetchQueue<DrawCommand>("DebugCommands");
 }
 
 void DebugPass::execute(const RenderContext& ctx, const FrameGraph& graph, GraphicsEncoder& encoder) {
-	encoder.bindFrameBuffer(graph.getResource(mIndexes.sceneBuffer));
+	encoder.bindFrameBuffer(graph.getResource(graph.getResourceID("sceneBuffer")));
 
 	for (const auto& cmd: *mCommands) {
 		if (cmd.debugMode == None)

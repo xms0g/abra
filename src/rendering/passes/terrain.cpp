@@ -91,7 +91,6 @@ void TerrainPass::configure(const RenderContext& ctx,
 	GraphicsPipelineCreateInfo createInfo = {.rendering = info, .layout = layout};
 	mPipeline = GraphicsPipeline{createInfo};
 
-	mIndexes.sceneBuffer = graph.getResourceID("sceneBuffer");
 	mCommands = &ctx.queueRegistry->fetchQueue<DrawCommand>("TerrainCommands");
 }
 
@@ -99,7 +98,7 @@ void TerrainPass::execute(const RenderContext& ctx, const FrameGraph& graph, Gra
 	const auto& cmd = mCommands->front();
 	const auto& materialLayout = mPipeline.layout().descriptorSets[0];
 
-	encoder.bindFrameBuffer(graph.getResource(mIndexes.sceneBuffer));
+	encoder.bindFrameBuffer(graph.getResource(graph.getResourceID("sceneBuffer")));
 	encoder.bindPipeline(mPipeline);
 	encoder.bindDescriptorSet(materialLayout, ctx.renderData->material.descriptorSets[cmd.material.idx]);
 

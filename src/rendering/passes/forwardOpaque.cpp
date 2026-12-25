@@ -115,8 +115,6 @@ void ForwardOpaquePass::configure(const RenderContext& ctx,
 	GraphicsPipelineCreateInfo createInfo = {.rendering = info, .layout = layout};
 	mPipeline = GraphicsPipeline{createInfo};
 
-	mIndexes.sceneBuffer = graph.getResourceID("sceneBuffer");
-
 	DescriptorSet frameSet{};
 	frameSet.write(CONFIG_MANAGER.get<int32_t>("shadow.map.slot"),
 	               *graph.getResource(graph.getResourceID("directional")).texture())
@@ -135,7 +133,7 @@ void ForwardOpaquePass::execute(const RenderContext& ctx, const FrameGraph& grap
 	const auto& materialLayout = mPipeline.layout().descriptorSets[0];
 
 	for (const auto& cmd: *mCommands) {
-		encoder.bindFrameBuffer(graph.getResource(mIndexes.sceneBuffer));
+		encoder.bindFrameBuffer(graph.getResource(graph.getResourceID("sceneBuffer")));
 		encoder.bindPipeline(mPipeline);
 		encoder.bindDescriptorSet(materialLayout, ctx.renderData->material.descriptorSets[cmd.material.idx]);
 
