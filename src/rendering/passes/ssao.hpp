@@ -29,10 +29,10 @@ private:
 	struct ResourceIndexes {
 		uint32_t ssao;
 		uint32_t blur;
-	};
+	} mIndexes{};
 
-	ResourceIndexes mIndexes{};
 	UniformBuffer mUBO{};
 	GPUTexture mNoiseTexture{};
-	std::array<GraphicsPipeline, 2> mPipelines;
+	GraphicsPipeline mSSAOPipeline{};
+	GraphicsPipeline mBlurPipeline{};
 };
