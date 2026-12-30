@@ -126,9 +126,9 @@ void ForwardBlendPass::configure(const RenderContext& ctx,
 	frameSet.write(CONFIG_MANAGER.get<int32_t>("shadow.map.slot"),
 	               *graph.getResource(graph.getResourceID("directional")).texture())
 			.write(CONFIG_MANAGER.get<int32_t>("shadow.map.slot") + 1,
-			       *graph.getResource(graph.getResourceID("point")).texture())
+			       *graph.getResource(graph.getResourceID("omnidirectional")).texture())
 			.write(CONFIG_MANAGER.get<int32_t>("shadow.map.slot") + 2,
-			       *graph.getResource(graph.getResourceID("spot")).texture());
+			       *graph.getResource(graph.getResourceID("perspective")).texture());
 
 	encoder.bindDescriptorSet(passLayout, frameSet);
 

@@ -84,7 +84,7 @@ void Renderer::render() {
 
 	mEncoder.reset();
 
-	auto& frameBuffer = mGraph.getResource(mIndexes.sceneBuffer);
+	auto& frameBuffer = mGraph.getResource(mGraph.getResourceID("sceneBuffer"));
 	mEncoder.beginRendering({
 		.frameBuffer = frameBuffer,
 		.clearColor = true,
@@ -266,8 +266,6 @@ void Renderer::createFrameBuffers() {
 	int32_t height = CONFIG_MANAGER.get<int32_t>("window.height");
 
 	auto& sceneBuffer = mGraph.addResource("sceneBuffer", std::make_unique<FrameBuffer>(width, height));
-	const uint32_t sceneBufferID = mGraph.getResourceID("sceneBuffer");
-	mIndexes.sceneBuffer = sceneBufferID;
 
 	if (CONFIG_MANAGER.get<bool>("msaa.enabled")) {
 		glEnable(GL_MULTISAMPLE);
@@ -291,10 +289,11 @@ void Renderer::createFrameBuffers() {
 			mEncoder.bindFrameBuffer(sceneBuffer);
 
 			auto colorFPMult = GPUTexture::generateColorAttachmentFPMultisampled(
-				sceneBuffer.width(), sceneBuffer.height(), sampleCount);
-			auto rbMulti = RenderBuffer{
-				InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount
-			};
+				sceneBuffer.width(),
+				sceneBuffer.height(),
+				sampleCount);
+
+			auto rbMulti = RenderBuffer{InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount};
 
 			sceneBuffer.attachColor(colorFPMult)
 					.attachDepth(rbMulti)
@@ -311,10 +310,10 @@ void Renderer::createFrameBuffers() {
 
 			mEncoder.bindFrameBuffer(sceneBuffer);
 			auto colorMulti = GPUTexture::generateColorAttachmentMultisampled(
-				sceneBuffer.width(), sceneBuffer.height(), sampleCount);
-			auto rbMulti = RenderBuffer{
-				InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount
-			};
+				sceneBuffer.width(),
+				sceneBuffer.height(),
+				sampleCount);
+			auto rbMulti = RenderBuffer{InternalFormat::Depth24, sceneBuffer.width(), sceneBuffer.height(), sampleCount};
 
 			sceneBuffer.attachColor(colorMulti)
 					.attachDepth(rbMulti)
@@ -348,8 +347,10 @@ void Renderer::createFrameBuffers() {
 	mEncoder.bindFrameBuffer(gBuffer);
 	auto position = GPUTexture::generateColorAttachmentFP(gBuffer.width(), gBuffer.height());
 	auto normal = GPUTexture::generateColorAttachmentFP(gBuffer.width(), gBuffer.height());
+
 	gBuffer.attachColor(position) // position
 			.attachColor(normal); // normal
+
 	if (CONFIG_MANAGER.get<bool>("hdr.enabled")) {
 		// albedo
 		auto albedo = GPUTexture::generateColorAttachmentFP(gBuffer.width(), gBuffer.height());
@@ -374,6 +375,7 @@ void Renderer::createFrameBuffers() {
 	mEncoder.bindFrameBuffer(ssao);
 
 	auto ssaoTexture = GPUTexture::generateColorAttachmentRed(ssao.width(), ssao.height());
+
 	ssao.attachColor(ssaoTexture)
 			.configureDrawBuffers()
 			.checkStatus();
@@ -383,6 +385,7 @@ void Renderer::createFrameBuffers() {
 	mEncoder.bindFrameBuffer(ssaoBlur);
 
 	auto ssaoBlurTexture = GPUTexture::generateColorAttachmentRed(ssaoBlur.width(), ssaoBlur.height());
+
 	ssaoBlur.attachColor(ssaoBlurTexture)
 			.configureDrawBuffers()
 			.checkStatus();
@@ -397,35 +400,42 @@ void Renderer::createFrameBuffers() {
 	mEncoder.bindFrameBuffer(directional);
 
 	auto depth = GPUTexture::generateDepthAttachment(directional.width(), directional.height());
+
 	directional.attachDepth(depth)
 			.configureDrawBuffers()
 			.checkStatus();
 
-	auto& point = mGraph.addResource(
-		"point",
+	auto& omnidirectional = mGraph.addResource(
+		"omnidirectional",
 		std::make_unique<FrameBuffer>(
 			CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
 			CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
 
-	mEncoder.bindFrameBuffer(point);
+	mEncoder.bindFrameBuffer(omnidirectional);
 
-	auto depthPoint = GPUTexture::generateDepthAttachmentCubemapArray(
-		point.width(), point.height(), CONFIG_MANAGER.get<int32_t>("light.max_point"));
-	point.attachDepth(depthPoint)
+	auto depthOmni = GPUTexture::generateDepthAttachmentCubemapArray(
+		omnidirectional.width(),
+		omnidirectional.height(),
+		CONFIG_MANAGER.get<int32_t>("light.max_point"));
+
+	omnidirectional.attachDepth(depthOmni)
 			.configureDrawBuffers()
 			.checkStatus();
 
-	auto& spot = mGraph.addResource(
-		"spot",
+	auto& perspective = mGraph.addResource(
+		"perspective",
 		std::make_unique<FrameBuffer>(
 			CONFIG_MANAGER.get<int32_t>("shadow.map.width"),
 			CONFIG_MANAGER.get<int32_t>("shadow.map.height")));
 
-	mEncoder.bindFrameBuffer(spot);
+	mEncoder.bindFrameBuffer(perspective);
 
-	auto depthSpot = GPUTexture::generateDepthAttachmentArray(
-		spot.width(), spot.height(), CONFIG_MANAGER.get<int32_t>("light.max_spot"));
-	spot.attachDepth(depthSpot)
+	auto depthPers = GPUTexture::generateDepthAttachmentArray(
+		perspective.width(),
+		perspective.height(),
+		CONFIG_MANAGER.get<int32_t>("light.max_spot"));
+
+	perspective.attachDepth(depthPers)
 			.configureDrawBuffers()
 			.checkStatus();
 

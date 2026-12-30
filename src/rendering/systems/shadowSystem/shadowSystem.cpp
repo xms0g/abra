@@ -26,9 +26,6 @@ void ShadowSystem::configure(const RenderContext& ctx,
 	mCtx = &ctx;
 	mGraph = &graph;
 	mEncoder = &encoder;
-	mIndexes.directional = graph.getResourceID("directional");
-	mIndexes.omnidirectional = graph.getResourceID("point");
-	mIndexes.perspective = graph.getResourceID("spot");
 
 	constexpr PipelinePrimitiveAssemblyState primitiveAssemblyState = {
 		.topology = PrimitiveTopology::Triangles,
@@ -114,9 +111,9 @@ void ShadowSystem::configure(const RenderContext& ctx,
 	GraphicsPipelineCreateInfo cubeDepthCreateInfo = {.rendering = cubeDepthInfo, .layout = pipelineLayout};
 	GraphicsPipelineCreateInfo perDepthCreateInfo = {.rendering = perDepthInfo, .layout = pipelineLayout};
 
-	mPipelines[0] = GraphicsPipeline{depthCreateInfo};
-	mPipelines[1] = GraphicsPipeline{cubeDepthCreateInfo};
-	mPipelines[2] = GraphicsPipeline{perDepthCreateInfo};
+	mDirPipeline = GraphicsPipeline{depthCreateInfo};
+	mOmnidirPipeline = GraphicsPipeline{cubeDepthCreateInfo};
+	mPersPipeline = GraphicsPipeline{perDepthCreateInfo};
 
 	mDirShadow = std::make_unique<DirectionalShadow>(ctx);
 	mOmnidirShadow = std::make_unique<OmnidirectionalShadow>(ctx);
@@ -156,12 +153,12 @@ void ShadowSystem::directionalShadowPass() {
 	if (lights.empty())
 		return;
 
-	const auto& frameBuffer = mGraph->getResource(mIndexes.directional);
+	const auto& frameBuffer = mGraph->getResource(mGraph->getResourceID("directional"));
 	mEncoder->bindFrameBuffer(frameBuffer);
 	mEncoder->setViewport({.x = 0, .y = 0, .width = frameBuffer.width(), .height = frameBuffer.height()});
 	mEncoder->clearFrameBuffer(ClearMask::Depth);
 
-	mDirShadow->render(*mCtx, *mEncoder, mPipelines[0], mUBO, lights[0]->direction);
+	mDirShadow->render(*mCtx, *mEncoder, mDirPipeline, mUBO, lights[0]->direction);
 }
 
 void ShadowSystem::omnidirectionalShadowPass() {
@@ -170,7 +167,7 @@ void ShadowSystem::omnidirectionalShadowPass() {
 	if (lights.empty())
 		return;
 
-	const auto& frameBuffer = mGraph->getResource(mIndexes.omnidirectional);
+	const auto& frameBuffer = mGraph->getResource(mGraph->getResourceID("omnidirectional"));
 	mEncoder->bindFrameBuffer(frameBuffer);
 	mEncoder->setViewport({.x = 0, .y = 0, .width = frameBuffer.width(), .height = frameBuffer.height()});
 	mEncoder->clearFrameBuffer(ClearMask::Depth);
@@ -181,7 +178,7 @@ void ShadowSystem::omnidirectionalShadowPass() {
 		if (!light || !light->castShadow)
 			continue;
 
-		mOmnidirShadow->render(*mCtx, *mEncoder, mPipelines[1], mUBO, light->position, i);
+		mOmnidirShadow->render(*mCtx, *mEncoder, mOmnidirPipeline, mUBO, light->position, i);
 	}
 	mEncoder->unbindFrameBuffer();
 }
@@ -191,7 +188,7 @@ void ShadowSystem::perspectiveShadowPass() {
 	if (lights.empty())
 		return;
 
-	const auto& frameBuffer = mGraph->getResource(mIndexes.perspective);
+	const auto& frameBuffer = mGraph->getResource(mGraph->getResourceID("perspective"));
 	mEncoder->bindFrameBuffer(frameBuffer);
 	mEncoder->setViewport({.x = 0, .y = 0, .width = frameBuffer.width(), .height = frameBuffer.height()});
 
@@ -204,7 +201,7 @@ void ShadowSystem::perspectiveShadowPass() {
 		mPersShadow->render(
 			*mCtx,
 			*mEncoder,
-			mPipelines[2],
+			mPersPipeline,
 			frameBuffer,
 			mUBO,
 			light->direction,

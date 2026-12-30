@@ -31,18 +31,13 @@ private:
 
 	void onGuiUpdate(const UpdateShadowMapEvent& event);
 
-	struct ResourceIndexes {
-		uint32_t directional;
-		uint32_t omnidirectional;
-		uint32_t perspective;
-	};
-
-	ResourceIndexes mIndexes{};
 	const RenderContext* mCtx{nullptr};
 	const FrameGraph* mGraph{nullptr};
 	GraphicsEncoder* mEncoder{nullptr};
 	UniformBuffer mUBO;
-	std::array<GraphicsPipeline, 3> mPipelines;
+	GraphicsPipeline mDirPipeline;
+	GraphicsPipeline mOmnidirPipeline;
+	GraphicsPipeline mPersPipeline;
 	std::unique_ptr<DirectionalShadow> mDirShadow;
 	std::unique_ptr<OmnidirectionalShadow> mOmnidirShadow;
 	std::unique_ptr<PerspectiveShadow> mPersShadow;
